@@ -479,6 +479,108 @@ describe("the desk", () => {
     await t.user.keyboard("{ArrowDown}");
     expect(await main().findByText(FULL.w2.title!)).toBeTruthy();
   });
+
+  it("keyboard: j/k, gg/G and Cmd/Ctrl arrows move cards, focus follows and it is announced", async () => {
+    const t = await setup(deskPayload());
+    await main().findByText(FULL.w1.title!);
+    const status = () => document.querySelector("[data-said]")!.textContent;
+    await t.user.keyboard("j");
+    expect(await main().findByText(FULL.w2.title!)).toBeTruthy();
+    expect(document.activeElement).toBe(row("w2"));
+    expect(status()).toContain(FULL.w2.title!);
+    await t.user.keyboard("k");
+    expect(await main().findByText(FULL.w1.title!)).toBeTruthy();
+    expect(document.activeElement).toBe(row("w1"));
+    await t.user.keyboard("jj");
+    expect(await main().findByText(FULL.w3.title!)).toBeTruthy();
+    await t.user.keyboard("gg");
+    expect(await main().findByText(FULL.w1.title!)).toBeTruthy();
+    expect(document.activeElement).toBe(row("w1"));
+    const keys = screen.getAllByRole("button").flatMap((b) => (b.dataset.key && b.dataset.key !== "home" ? [b.dataset.key] : []));
+    const last = keys[keys.length - 1];
+    await act(async () => void fireEvent.keyDown(document.activeElement!, { key: "G", shiftKey: true }));
+    expect(await main().findByText(FULL[last].title!)).toBeTruthy();
+    expect(document.activeElement).toBe(row(last));
+    await act(async () => void fireEvent.keyDown(document.activeElement!, { key: "ArrowUp", metaKey: true }));
+    expect(await main().findByText(FULL.w1.title!)).toBeTruthy();
+    expect(document.activeElement).toBe(row("w1"));
+    await act(async () => void fireEvent.keyDown(document.activeElement!, { key: "ArrowDown", ctrlKey: true }));
+    expect(await main().findByText(FULL[last].title!)).toBeTruthy();
+  });
+
+  it("keyboard: ? opens the shortcuts, and Esc closes it restoring focus", async () => {
+    const t = await setup(deskPayload());
+    await main().findByText(FULL.w1.title!);
+    const opener = screen.getByRole("button", { name: /^Desk status/ });
+    opener.focus();
+    await t.user.keyboard("?");
+    const dlg = screen.getByRole("dialog", { name: "Keyboard shortcuts" });
+    expect(document.activeElement).toBe(dlg);
+    expect(within(dlg).getByText("Next card")).toBeTruthy();
+    expect(within(dlg).getByText("First card")).toBeTruthy();
+    await t.user.keyboard("j"); // stopped: the card stays w1
+    expect(main().getByText(FULL.w1.title!)).toBeTruthy();
+    await t.user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog", { name: "Keyboard shortcuts" })).toBeNull();
+    expect(document.activeElement).toBe(opener);
+    await t.user.keyboard("?");
+    expect(screen.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeTruthy();
+    await t.user.keyboard("?");
+    expect(screen.queryByRole("dialog", { name: "Keyboard shortcuts" })).toBeNull();
+  });
+
+  it("keyboard: ? in a field is text, not the shortcuts", async () => {
+    const t = await openCard("w2");
+    const box = main().getByRole("textbox", { name: /^Reply on/ });
+    await t.user.type(box, "?");
+    expect((box as HTMLTextAreaElement).value).toBe("?");
+    expect(screen.queryByRole("dialog", { name: "Keyboard shortcuts" })).toBeNull();
+  });
+
+  it("keyboard: Esc leaves Instructions for the card list", async () => {
+    const t = await setup(deskPayload());
+    await main().findByText(FULL.w1.title!);
+    const m = await menu(t.user);
+    await t.user.click(m.getByRole("button", { name: "Instructions" }));
+    await act(() => t.store.poll());
+    await screen.findByRole("main", { name: "Instructions" });
+    await t.user.keyboard("{Escape}");
+    expect(await main().findByText(FULL.w1.title!)).toBeTruthy();
+  });
+
+  it("keyboard: Esc leaves a phone card for the list, with focus on its row", async () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === PHONE, addEventListener: () => {}, removeEventListener: () => {} }));
+    Element.prototype.scrollIntoView = () => {};
+    try {
+      const phone = await setup(deskPayload());
+      await phone.user.click(row("w2"));
+      expect(await main().findByText(FULL.w2.title!)).toBeTruthy();
+      await phone.user.keyboard("{Escape}");
+      expect(screen.queryByRole("main", { name: "Card" })).toBeNull();
+      expect(document.activeElement).toBe(row("w2"));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("keyboard: the status menu takes focus and keeps Tab inside it", async () => {
+    const t = await setup(deskPayload());
+    await main().findByText(FULL.w1.title!);
+    await t.user.click(screen.getByRole("button", { name: /^Desk status/ }));
+    const dlg = screen.getByRole("dialog", { name: "Desk status" });
+    expect(dlg.contains(document.activeElement)).toBe(true);
+    const all = [...dlg.querySelectorAll<HTMLElement>("button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)")];
+    const [first, last] = [all[0], all[all.length - 1]];
+    last.focus();
+    fireEvent.keyDown(last, { key: "Tab" });
+    expect(document.activeElement).toBe(first);
+    first.focus();
+    fireEvent.keyDown(first, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(last);
+    await t.user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog", { name: "Desk status" })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: /^Desk status/ }));
+  });
 });
 
 describe("the card list's layout", () => {

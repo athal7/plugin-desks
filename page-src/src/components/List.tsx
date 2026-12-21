@@ -34,7 +34,7 @@ let scrolled = "";
 
 /** `at`: since when it waits for the maintainer. `live`: whether a session of it works, for a row in progress beside
  *  the card, which has its stage on the right. `bare`: its number alone, where every row is of one repository. */
-function Row({ d, e, sel, at, live, bare }: { d: Desk; e: Entry; sel: boolean; at?: string; live?: boolean; bare?: boolean }) {
+function Row({ d, e, sel, tab, at, live, bare }: { d: Desk; e: Entry; sel: boolean; tab: boolean; at?: string; live?: boolean; bare?: boolean }) {
   const phone = usePhone();
   const it = e.item;
   const way = live !== undefined;
@@ -55,6 +55,7 @@ function Row({ d, e, sel, at, live, bare }: { d: Desk; e: Entry; sel: boolean; a
         }}
         aria-current={sel || undefined}
         data-key={e.key}
+        tabIndex={tab ? 0 : -1}
         onClick={() => d.dispatch({ type: "select", key: e.key, view: true })}
         className={clsx(
           "block w-full cursor-pointer rounded-lg px-2 py-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-500 tap:min-h-11 tap:py-2.5",
@@ -137,6 +138,8 @@ function Items({ d }: { d: Desk }) {
   const works = new Set(arr(p.sessions).filter((x) => x.live).map((x) => x.key));
   const bare = !phone && oneRepo(p);
   const done = s.progress[s.desk]?.done;
+  const hasSel = d.list.some((e) => e.key === sel.key);
+  const firstKey = d.list[0]?.key;
   return (
     <>
       <div className="sticky top-0 z-10 mb-1 flex items-center gap-1 bg-page">
@@ -162,6 +165,7 @@ function Items({ d }: { d: Desk }) {
           type="button"
           aria-current={home || undefined}
           data-key={HOME}
+          tabIndex={home || (!hasSel && !firstKey) ? 0 : -1}
           onClick={() => d.dispatch({ type: "select", key: HOME, view: true })}
           className={clsx(
             "mb-2 flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-500 tap:min-h-11",
@@ -191,6 +195,7 @@ function Items({ d }: { d: Desk }) {
                 d={d}
                 e={e}
                 sel={!phone && e.key === sel.key}
+                tab={e.key === sel.key || (!home && !hasSel && e.key === firstKey)}
                 at={!phone && name === "need" ? waits.get(e.key) : undefined}
                 live={!phone && name === "wait" ? works.has(e.key) : undefined}
                 bare={bare}

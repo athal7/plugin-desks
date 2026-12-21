@@ -216,6 +216,34 @@ test("a question from All is an item at once, and its answer a card; Got it on a
   expect(errors).toEqual([]);
 });
 
+test("keyboard: j/k and gg/G move the card and its focus, ? lists shortcuts, Esc leaves it", async ({ page }) => {
+  const { frame, errors } = await openDesk(page);
+  const done = frame.getByRole("region", { name: "Done" });
+  if ((await done.getByRole("button", { name: /^Done/ }).getAttribute("aria-expanded")) === "false") await done.getByRole("button", { name: /^Done/ }).click();
+  const rows = frame.getByRole("navigation", { name: "Cards" }).locator("[data-key]");
+  await expect(rows).toHaveCount(2);
+  await rows.first().click();
+  await expect(frame.getByRole("main", { name: "Card" })).toBeVisible();
+  await rows.first().focus();
+  await page.keyboard.press("j");
+  await expect(rows.nth(1)).toBeFocused();
+  await expect(rows.nth(1)).toHaveAttribute("aria-current", "true");
+  await page.keyboard.press("k");
+  await expect(rows.first()).toBeFocused();
+  await page.keyboard.press("Shift+G");
+  await expect(rows.nth(1)).toBeFocused();
+  await page.keyboard.press("g");
+  await page.keyboard.press("g");
+  await expect(rows.first()).toBeFocused();
+  await page.keyboard.type("?");
+  await expect(frame.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(frame.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeHidden();
+  await expect(rows.first()).toBeFocused();
+  await shot(page, "desktop-7-keyboard-help");
+  expect(errors).toEqual([]);
+});
+
 test("the card list: dragged wider and hidden, the worker keeps both across a reload", async ({ page }) => {
   const { frame, errors } = await openDesk(page);
   const nav = frame.getByRole("navigation", { name: "Cards" });

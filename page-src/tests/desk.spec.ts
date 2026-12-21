@@ -76,8 +76,9 @@ test("the menu under the status changes the orchestrator view after a confirm", 
   expect((await sentActions(page)).filter((a) => a.method === "view.set")).toEqual([]);
   await frame.getByRole("button", { name: "Change the view" }).click();
   await expect(pick).toHaveValue("acp");
-  const sent = (await sentActions(page)).filter((a) => a.method === "view.set");
-  expect(sent.map((a) => a.params)).toEqual([{ view: "acp", desk: "build" }]);  // every page action carries its desk
+  await expect
+    .poll(async () => (await sentActions(page)).filter((a) => a.method === "view.set").map((a) => a.params))
+    .toEqual([{ view: "acp", desk: "build" }]); // every page action carries its desk
 });
 
 test("the menu under the status turns notifications about new cards on and off", async ({ page }) => {

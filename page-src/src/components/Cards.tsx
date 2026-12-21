@@ -891,7 +891,7 @@ function TopBar({ d, s, c, full }: { d: Desk; s: Item; c: Item; full: boolean })
     <>
       <header className="flex flex-none flex-wrap items-start gap-x-3 gap-y-2 border-b border-surface-700 px-5 py-2.5">
         <div className="min-w-[min(100%,15rem)] flex-1">
-          <h3 title={titleOf(s)} className="m-0 line-clamp-2 text-title leading-snug font-semibold text-text-primary select-text">
+          <h3 title={titleOf(s)} tabIndex={-1} className="m-0 line-clamp-2 text-title leading-snug font-semibold text-text-primary outline-none select-text">
             <Title s={s} c={c} />
           </h3>
           <Facts d={d} s={s} c={c} waits={waits} desk={onAll} />
@@ -1027,7 +1027,7 @@ function PhoneCard({ d, s }: { d: Desk; s: Item }) {
     <div ref={ref} className="scroll-box min-h-0 flex-1 px-5 py-4 max-sm:px-4">
       <article aria-label={`${refOf(s)} ${titleOf(s)}`}>
         <header>
-          <h3 className="m-0 text-title leading-snug font-semibold text-balance text-text-primary select-text">
+          <h3 tabIndex={-1} className="m-0 text-title leading-snug font-semibold text-balance text-text-primary outline-none select-text">
             <Title s={s} c={c} />
           </h3>
           <Facts d={d} s={s} c={c} desk={manyDesks(d.s)} />
