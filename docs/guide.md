@@ -43,8 +43,8 @@ the next one opens, whatever desk it is from. On a wide frame what waits is a co
 and beside it is what is in progress: a box per desk with each item's stage and note, a green dot while its session works, and
 what the desk finished today. A card opens in that place, with All still selected; the cross, Escape or the last answer
 brings the progress back, and the arrow keys go from card to card. The keyboard also takes `j` and `k` for the next and
-previous card, `gg` or `G` (or `Cmd`/`Ctrl` with the up and down arrows) for the first and last, `Esc` to leave a card,
-a menu or Instructions, and `?` for the list of shortcuts; focus follows the card it moves to. The speech bubble on each
+previous card, `gg` or `G` (or `Cmd`/`Ctrl` with the up and down arrows) for the first and last, `Esc` to close a card on
+All or a phone, close a menu, or leave Instructions, and `?` for the list of shortcuts; focus follows the card it moves to. The speech bubble on each
 desk asks its orchestrator something (below), as do the keys `1` to `9` in the order of the desks. On a phone, and in a narrow window, the boxes are
 under what waits, with up to three items each and buttons to ask, open the orchestrator's session, and pause (it asks first) or
 resume; while more than four wait, the boxes start folded. On a phone the bar under the card leads back, and

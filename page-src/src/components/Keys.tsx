@@ -20,7 +20,7 @@ const SHORTCUTS: Group[] = [
       [`${MOD}↓ / ${MOD}↑`, "Last / first card"],
       ["Enter", "Open the focused row, or press the focused button"],
       [`${MOD}Enter`, "Send the card's main answer or button"],
-      ["Esc", "Close the card, or go back to the cards"],
+      ["Esc", "Close a card on All or a phone"],
     ],
   },
   {

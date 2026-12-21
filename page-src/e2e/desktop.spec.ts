@@ -219,7 +219,9 @@ test("a question from All is an item at once, and its answer a card; Got it on a
 test("keyboard: j/k and gg/G move the card and its focus, ? lists shortcuts, Esc leaves it", async ({ page }) => {
   const { frame, errors } = await openDesk(page);
   const done = frame.getByRole("region", { name: "Done" });
-  if ((await done.getByRole("button", { name: /^Done/ }).getAttribute("aria-expanded")) === "false") await done.getByRole("button", { name: /^Done/ }).click();
+  const doneBtn = done.getByRole("button", { name: /^Done/ });
+  await expect(doneBtn).toBeVisible();
+  if ((await doneBtn.getAttribute("aria-expanded")) === "false") await doneBtn.click();
   const rows = frame.getByRole("navigation", { name: "Cards" }).locator("[data-key]");
   await expect(rows).toHaveCount(2);
   await rows.first().click();
