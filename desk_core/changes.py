@@ -114,6 +114,8 @@ JSON
 - Whether sessions use the structured (ACP) view is one setting for every desk now.""", None),
     (37, """\
 - A card's body is no longer cut at about 600 characters: the page cuts it only where the window has no room for it. Keep what must be read first at the top all the same.""", None),
+    (38, """\
+- The brief now has parts: its rarely needed sections (GitHub quota and watch, open findings, approvals to merge, loose PRs, promises, waits, contradictions; removing sessions, page text, missing features) are fetched with {P}.brief {{"part": name}} ("watch" or "extras"), as their line in the brief says. You need not read the brief again.""", None),
 ]
 
 VERSION = max(v for v, _, _ in CHANGES)
